@@ -2,7 +2,6 @@ package com.example.backyard.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.backyard.domain.model.Track
 import com.example.backyard.domain.player.PlayerController
 import com.example.backyard.domain.usecase.GetTracksUseCase
 import com.example.backyard.domain.usecase.ObserveFavoriteIdsUseCase

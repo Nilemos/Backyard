@@ -21,10 +21,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -300,7 +299,7 @@ private fun AddTracksButton(
 ) {
     FilledTonalButton(onClick = onClick, modifier = modifier) {
         Icon(
-            imageVector = Icons.Filled.PlaylistAdd,
+            imageVector = Icons.AutoMirrored.Filled.PlaylistAdd,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )

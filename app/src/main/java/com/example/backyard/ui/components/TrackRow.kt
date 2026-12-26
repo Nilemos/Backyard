@@ -34,8 +34,8 @@ fun TrackRow(
     isFavorite: Boolean,
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
-    onRemoveClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onRemoveClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier

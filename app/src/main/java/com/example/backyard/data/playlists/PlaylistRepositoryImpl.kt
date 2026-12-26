@@ -1,6 +1,7 @@
 package com.example.backyard.data.playlists
 
 import android.content.Context
+import androidx.core.content.edit
 import com.example.backyard.domain.model.Playlist
 import com.example.backyard.domain.repository.PlaylistRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -107,9 +108,9 @@ class PlaylistRepositoryImpl @Inject constructor(
                     .put(KEY_TRACK_IDS, trackIds),
             )
         }
-        preferences.edit()
-            .putString(KEY_PLAYLISTS, array.toString())
-            .apply()
+        preferences.edit {
+            putString(KEY_PLAYLISTS, array.toString())
+        }
         _playlists.value = playlists
     }
 

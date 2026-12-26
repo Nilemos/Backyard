@@ -1,6 +1,7 @@
 package com.example.backyard.data.favorites
 
 import android.content.Context
+import androidx.core.content.edit
 import com.example.backyard.domain.repository.FavoritesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,9 +26,9 @@ class FavoritesRepositoryImpl @Inject constructor(
         if (!updated.remove(trackId)) {
             updated.add(trackId)
         }
-        preferences.edit()
-            .putStringSet(KEY_FAVORITE_IDS, updated.map { id -> id.toString() }.toSet())
-            .apply()
+        preferences.edit {
+            putStringSet(KEY_FAVORITE_IDS, updated.map { id -> id.toString() }.toSet())
+        }
         _favoriteIds.value = updated
     }
 

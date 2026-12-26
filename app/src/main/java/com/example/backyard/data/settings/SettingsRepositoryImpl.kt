@@ -1,6 +1,7 @@
 package com.example.backyard.data.settings
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.example.backyard.domain.model.ThemeMode
 import com.example.backyard.domain.repository.SettingsRepository
@@ -29,7 +30,9 @@ class SettingsRepositoryImpl @Inject constructor(
     override val musicFolderPath: StateFlow<String?> = _musicFolderPath.asStateFlow()
 
     override fun setThemeMode(mode: ThemeMode) {
-        preferences.edit().putString(KEY_THEME_MODE, mode.name).apply()
+        preferences.edit {
+            putString(KEY_THEME_MODE, mode.name)
+        }
         _themeMode.value = mode
     }
 
@@ -37,19 +40,19 @@ class SettingsRepositoryImpl @Inject constructor(
         val uri = runCatching { uriString.toUri() }.getOrNull() ?: return false
         val folderPath = folderPathResolver.resolve(uri) ?: return false
         folderPathResolver.takeReadPermission(uri)
-        preferences.edit()
-            .putString(KEY_MUSIC_FOLDER_URI, uri.toString())
-            .putString(KEY_MUSIC_FOLDER_PATH, folderPath)
-            .apply()
+        preferences.edit {
+            putString(KEY_MUSIC_FOLDER_URI, uri.toString())
+            putString(KEY_MUSIC_FOLDER_PATH, folderPath)
+        }
         _musicFolderPath.value = folderPath
         return true
     }
 
     override fun clearMusicFolder() {
-        preferences.edit()
-            .remove(KEY_MUSIC_FOLDER_URI)
-            .remove(KEY_MUSIC_FOLDER_PATH)
-            .apply()
+        preferences.edit {
+            remove(KEY_MUSIC_FOLDER_URI)
+            remove(KEY_MUSIC_FOLDER_PATH)
+        }
         _musicFolderPath.value = null
     }
 

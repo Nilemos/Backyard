@@ -2,7 +2,6 @@
     <string name="app_name">Backyard</string>
     <string name="home_title">Главная</string>
     <string name="library_title">Медиатека</string>
-    <string name="card_library_desc">Все треки на устройстве</string>
     <string name="card_albums_desc">Альбомы из вашей коллекции</string>
     <string name="card_playlists_desc">Ваши плейлисты</string>
     <string name="card_favorites_desc">Треки, которые вы любите</string>
@@ -17,7 +16,6 @@
     <string name="add_to_favorites">Добавить в избранное</string>
     <string name="remove_from_favorites">Убрать из избранного</string>
     <string name="favorites_empty">Пока нет любимых треков. Нажмите на сердечко рядом с треком, чтобы добавить его сюда.</string>
-    <string name="tab_library">Библиотека</string>
     <string name="tab_albums">Альбомы</string>
     <string name="tab_playlists">Плейлисты</string>
     <string name="tab_favorites">Избранное</string>
