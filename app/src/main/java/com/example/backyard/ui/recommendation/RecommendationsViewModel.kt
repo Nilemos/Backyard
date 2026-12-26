@@ -49,12 +49,13 @@ class RecommendationsViewModel @Inject constructor(
 
     private val loadMutex = Mutex()
     private var loadJob: Job? = null
+    private var hasLoadedOnce = false
 
     init {
         viewModelScope.launch {
             observeIndexStatus().collect { status ->
                 _uiState.update { state ->
-                    if (state.isLoading) {
+                    if (state.isLoading || state.isRefreshing) {
                         state.copy(
                             processed = status.processed,
                             total = status.total,
@@ -68,7 +69,7 @@ class RecommendationsViewModel @Inject constructor(
     }
 
     fun loadRecommendations() {
-        if (loadJob?.isActive == true) return
+        if (hasLoadedOnce || loadJob?.isActive == true) return
         loadJob = viewModelScope.launch {
             loadMutex.withLock {
                 performLoad(showLoading = true)
@@ -78,9 +79,15 @@ class RecommendationsViewModel @Inject constructor(
 
     fun refreshRecommendations() {
         if (loadJob?.isActive == true) return
+        val showFullLoading = !hasLoadedOnce && _uiState.value.tracks.isEmpty()
+        if (!showFullLoading) {
+            _uiState.update { state ->
+                state.copy(isRefreshing = true, hasError = false)
+            }
+        }
         loadJob = viewModelScope.launch {
             loadMutex.withLock {
-                performLoad(showLoading = true)
+                performLoad(showLoading = showFullLoading)
             }
         }
     }
@@ -129,6 +136,7 @@ class RecommendationsViewModel @Inject constructor(
             _uiState.update { state ->
                 state.copy(
                     isLoading = true,
+                    isRefreshing = false,
                     tracks = emptyList(),
                     processed = 0,
                     total = 0,
@@ -142,9 +150,11 @@ class RecommendationsViewModel @Inject constructor(
                 limit = DEFAULT_RECOMMENDATIONS_LIMIT,
                 excludeTrackId = currentTrackId.value,
             )
+            hasLoadedOnce = true
             _uiState.update { state ->
                 state.copy(
                     isLoading = false,
+                    isRefreshing = false,
                     tracks = recommendations,
                     hasError = false,
                 )
@@ -156,9 +166,14 @@ class RecommendationsViewModel @Inject constructor(
                 _uiState.update { state ->
                     state.copy(
                         isLoading = false,
+                        isRefreshing = false,
                         tracks = emptyList(),
                         hasError = true,
                     )
+                }
+            } else {
+                _uiState.update { state ->
+                    state.copy(isRefreshing = false)
                 }
             }
         }

@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -107,15 +109,11 @@ fun RecommendationsScreen(
                     }
                 },
                 actions = {
-                    IconButton(
+                    RefreshRecommendationsButton(
+                        isRefreshing = uiState.isRefreshing,
+                        enabled = !uiState.isLoading && !uiState.isRefreshing,
                         onClick = viewModel::refreshRecommendations,
-                        enabled = !uiState.isLoading,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
-                            contentDescription = stringResource(R.string.recommendations_refresh),
-                        )
-                    }
+                    )
                 },
             )
         },
@@ -162,6 +160,40 @@ fun RecommendationsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RefreshRecommendationsButton(
+    isRefreshing: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val rotation = if (isRefreshing) {
+        val transition = rememberInfiniteTransition(label = "refresh_rotation")
+        val angle by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 900, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "refresh_angle",
+        )
+        angle
+    } else {
+        0f
+    }
+
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Refresh,
+            contentDescription = stringResource(R.string.recommendations_refresh),
+            modifier = Modifier.graphicsLayer { rotationZ = rotation },
+        )
     }
 }
 
@@ -303,6 +335,7 @@ private fun RecommendationsContent(
             description = stringResource(R.string.recommendations_empty_description),
             actionLabel = stringResource(R.string.recommendations_retry),
             onAction = onRefresh,
+            isRefreshing = uiState.isRefreshing,
             modifier = modifier,
         )
 
@@ -311,6 +344,7 @@ private fun RecommendationsContent(
             description = stringResource(R.string.recommendations_empty_description),
             actionLabel = stringResource(R.string.recommendations_refresh),
             onAction = onRefresh,
+            isRefreshing = uiState.isRefreshing,
             modifier = modifier,
         )
 
@@ -350,6 +384,7 @@ private fun RecommendationsMessage(
     description: String,
     actionLabel: String,
     onAction: () -> Unit,
+    isRefreshing: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -379,8 +414,19 @@ private fun RecommendationsMessage(
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(4.dp))
-            Button(onClick = onAction) {
-                Text(text = actionLabel)
+            Button(
+                onClick = onAction,
+                enabled = !isRefreshing,
+            ) {
+                if (isRefreshing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                } else {
+                    Text(text = actionLabel)
+                }
             }
         }
     }
