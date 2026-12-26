@@ -63,6 +63,17 @@
     <string name="playlist_empty">В этом плейлисте пока нет треков. Добавьте их через кнопку «Добавить треки».</string>
     <string name="remove_from_playlist">Убрать из плейлиста</string>
     <string name="added_to_playlist">Добавлено</string>
+    <string name="recommendations_title">Рекомендации</string>
+    <string name="recommendations_subtitle">Подобрано по вашим лайкам и пропускам</string>
+    <string name="recommendations_loading_title">Подбираем музыку для вас</string>
+    <string name="recommendations_loading_subtitle">Готовим персональную подборку…</string>
+    <string name="recommendations_loading_progress">Анализируем треки: %1$d из %2$d</string>
+    <string name="recommendations_empty_title">Пока нечего рекомендовать</string>
+    <string name="recommendations_empty_description">Поставьте лайки нескольким трекам или пропустите неподходящие — подборка появится здесь.</string>
+    <string name="recommendations_error">Не удалось подготовить рекомендации</string>
+    <string name="recommendations_retry">Попробовать снова</string>
+    <string name="recommendations_refresh">Обновить рекомендации</string>
+    <string name="skip_recommendation">Пропустить трек</string>
     <string name="playlist_options">Действия с плейлистом</string>
     <string name="queue_title">Очередь воспроизведения</string>
     <string name="queue_empty">Очередь пуста. Включите любой трек, и он появится здесь.</string>

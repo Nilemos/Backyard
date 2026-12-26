@@ -7,7 +7,7 @@ class ToggleFavoriteUseCase @Inject constructor(
     private val repository: FavoritesRepository,
 ) {
 
-    operator fun invoke(trackId: Long) {
+    suspend operator fun invoke(trackId: Long) {
         repository.toggleFavorite(trackId)
     }
 }

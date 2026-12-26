@@ -1,45 +1,55 @@
 package com.example.backyard.data.favorites
 
-import android.content.Context
-import androidx.core.content.edit
+import com.example.backyard.data.recommendation.feedback.LegacyFavoritesMigrator
+import com.example.backyard.data.recommendation.local.RecommendationDao
 import com.example.backyard.domain.repository.FavoritesRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class FavoritesRepositoryImpl @Inject constructor(
-    @ApplicationContext context: Context,
+    private val recommendationDao: RecommendationDao,
+    private val legacyFavoritesMigrator: LegacyFavoritesMigrator,
 ) : FavoritesRepository {
 
-    private val preferences = context.applicationContext
-        .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val toggleMutex = Mutex()
 
-    private val _favoriteIds = MutableStateFlow(readFavoriteIds())
+    private val _favoriteIds = MutableStateFlow<Set<Long>>(emptySet())
     override val favoriteIds: StateFlow<Set<Long>> = _favoriteIds.asStateFlow()
 
-    override fun toggleFavorite(trackId: Long) {
-        val updated = _favoriteIds.value.toMutableSet()
-        if (!updated.remove(trackId)) {
-            updated.add(trackId)
+    init {
+        scope.launch {
+            legacyFavoritesMigrator.ensureMigrated()
+            recommendationDao.observeLikedTrackIds().collect { ids ->
+                _favoriteIds.value = ids.toSet()
+            }
         }
-        preferences.edit {
-            putStringSet(KEY_FAVORITE_IDS, updated.map { id -> id.toString() }.toSet())
-        }
-        _favoriteIds.value = updated
     }
 
-    private fun readFavoriteIds(): Set<Long> =
-        preferences.getStringSet(KEY_FAVORITE_IDS, emptySet())
-            .orEmpty()
-            .mapNotNull { value -> value.toLongOrNull() }
-            .toSet()
-
-    private companion object {
-        const val PREFERENCES_NAME = "backyard_favorites"
-        const val KEY_FAVORITE_IDS = "favorite_ids"
+    override suspend fun toggleFavorite(trackId: Long) {
+        legacyFavoritesMigrator.ensureMigrated()
+        toggleMutex.withLock {
+            val currentlyLiked = recommendationDao.getFeedback(trackId)?.isLiked ?: false
+            val newLiked = !currentlyLiked
+            recommendationDao.setLiked(
+                trackId = trackId,
+                liked = newLiked,
+                updatedAt = System.currentTimeMillis(),
+            )
+            _favoriteIds.update { ids ->
+                if (newLiked) ids + trackId else ids - trackId
+            }
+        }
     }
 }

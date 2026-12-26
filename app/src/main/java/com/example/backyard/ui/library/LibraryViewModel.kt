@@ -60,7 +60,9 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun onFavoriteClick(trackId: Long) {
-        toggleFavorite(trackId)
+        viewModelScope.launch {
+            toggleFavorite(trackId)
+        }
     }
 
     private companion object {

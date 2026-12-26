@@ -65,6 +65,7 @@ import com.example.backyard.ui.util.requiredAudioPermission
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    onRecommendationsClick: () -> Unit,
     onAlbumsClick: () -> Unit,
     onPlaylistsClick: () -> Unit,
     onFavoritesClick: () -> Unit,
@@ -128,7 +129,8 @@ fun HomeScreen(
                         .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    MoodPlaceholderCard(
+                    RecommendationsCard(
+                        onClick = onRecommendationsClick,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
@@ -306,12 +308,14 @@ fun HomeScreen(
 }
 
 @Composable
-private fun MoodPlaceholderCard(
+private fun RecommendationsCard(
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val containerColor = MaterialTheme.colorScheme.primaryContainer
     val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     Card(
+        onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(

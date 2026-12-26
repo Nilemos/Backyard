@@ -1,6 +1,7 @@
 package com.example.backyard.ui.queue
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.backyard.domain.model.Playlist
 import com.example.backyard.domain.player.PlayerController
 import com.example.backyard.domain.player.PlayerState
@@ -9,6 +10,7 @@ import com.example.backyard.domain.usecase.SaveQueueAsPlaylistUseCase
 import com.example.backyard.domain.usecase.ToggleFavoriteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -28,7 +30,9 @@ class QueueViewModel @Inject constructor(
     }
 
     fun onToggleFavorite(trackId: Long) {
-        toggleFavorite(trackId)
+        viewModelScope.launch {
+            toggleFavorite(trackId)
+        }
     }
 
     fun onSaveAsPlaylist(name: String): Playlist? = saveQueueAsPlaylist(name)

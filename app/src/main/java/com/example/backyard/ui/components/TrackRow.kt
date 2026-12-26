@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -36,6 +37,7 @@ fun TrackRow(
     onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier,
     onRemoveClick: (() -> Unit)? = null,
+    onSkipClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -102,6 +104,14 @@ fun TrackRow(
                 Icon(
                     imageVector = Icons.Filled.Delete,
                     contentDescription = stringResource(R.string.remove_from_playlist),
+                )
+            }
+        }
+        if (onSkipClick != null) {
+            IconButton(onClick = onSkipClick) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.skip_recommendation),
                 )
             }
         }

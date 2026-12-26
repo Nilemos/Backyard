@@ -83,7 +83,9 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onFavoriteClick(trackId: Long) {
-        toggleFavorite(trackId)
+        viewModelScope.launch {
+            toggleFavorite(trackId)
+        }
     }
 
     private fun applyFilter() {

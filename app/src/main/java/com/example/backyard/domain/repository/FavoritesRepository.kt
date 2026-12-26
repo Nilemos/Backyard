@@ -6,5 +6,5 @@ interface FavoritesRepository {
 
     val favoriteIds: StateFlow<Set<Long>>
 
-    fun toggleFavorite(trackId: Long)
+    suspend fun toggleFavorite(trackId: Long)
 }

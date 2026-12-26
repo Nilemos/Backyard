@@ -120,7 +120,11 @@ class TrackDetailsViewModel @Inject constructor(
     }
 
     fun onToggleFavoriteClick() {
-        uiState.value.track?.id?.let { toggleFavorite(it) }
+        uiState.value.track?.id?.let { trackId ->
+            viewModelScope.launch {
+                toggleFavorite(trackId)
+            }
+        }
     }
 
     fun onToggleTrackInPlaylist(playlistId: Long) {

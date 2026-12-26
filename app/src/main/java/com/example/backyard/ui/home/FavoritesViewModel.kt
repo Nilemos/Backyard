@@ -97,7 +97,9 @@ class FavoritesViewModel @Inject constructor(
     }
 
     fun onToggleFavorite(trackId: Long) {
-        toggleFavorite(trackId)
+        viewModelScope.launch {
+            toggleFavorite(trackId)
+        }
     }
 
     private companion object {

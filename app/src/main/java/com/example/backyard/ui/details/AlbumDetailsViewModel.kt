@@ -65,6 +65,8 @@ class AlbumDetailsViewModel @Inject constructor(
     }
 
     fun onFavoriteClick(trackId: Long) {
-        toggleFavorite(trackId)
+        viewModelScope.launch {
+            toggleFavorite(trackId)
+        }
     }
 }

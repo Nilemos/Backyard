@@ -37,6 +37,7 @@ import com.example.backyard.ui.home.HomeScreen
 import com.example.backyard.ui.home.PlaylistScreen
 import com.example.backyard.ui.library.LibraryScreen
 import com.example.backyard.ui.queue.QueueScreen
+import com.example.backyard.ui.recommendation.RecommendationsScreen
 import com.example.backyard.ui.settings.SettingsScreen
 
 object Routes {
@@ -45,6 +46,7 @@ object Routes {
     const val ALBUMS = "albums"
     const val PLAYLISTS = "playlists"
     const val FAVORITES = "favorites"
+    const val RECOMMENDATIONS = "recommendations"
     const val SETTINGS = "settings"
     const val TRACK_DETAILS_ARG = "trackId"
     const val TRACK_DETAILS = "track_details/{$TRACK_DETAILS_ARG}"
@@ -87,10 +89,16 @@ fun BackyardNavHost(
         ) {
             composable(Routes.HOME) {
                 HomeScreen(
+                    onRecommendationsClick = { navController.navigate(Routes.RECOMMENDATIONS) },
                     onAlbumsClick = { navController.navigate(Routes.ALBUMS) },
                     onPlaylistsClick = { navController.navigate(Routes.PLAYLISTS) },
                     onFavoritesClick = { navController.navigate(Routes.FAVORITES) },
                     onSettingsClick = { navController.navigate(Routes.SETTINGS) },
+                )
+            }
+            composable(Routes.RECOMMENDATIONS) {
+                RecommendationsScreen(
+                    onBackClick = { navController.popBackStack() },
                 )
             }
             composable(Routes.SETTINGS) {
